@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Create Client Account | CaptureMoments Photography{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    max-width: 480px;
+    margin: 3rem auto 0;
+  }
+
+  .auth-card h1 {
+    font-size: 2.15rem;
+    margin-bottom: 0.35rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Client Registration</h1>
+      <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+        Register once to browse photographers, view real-time availability, and track your bookings.
+      </p>
+
+      <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Jane Doe" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="jane@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1 (555) 234-5678" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" minlength="6" placeholder="Min. 6 chars" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" placeholder="Repeat password" required />
+          </div>
+        </div>
+
+        <div id="pwdError" style="color: var(--danger-ink); font-size: 0.83rem; margin-bottom: 0.75rem; display: none;">
+          Passwords do not match.
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">
+          Create Account
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--muted);">
+        Already registered?
+        <a href="{{ url_for('login') }}" style="color: var(--accent-dark); font-weight: 600;">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const form = document.getElementById("registerForm");
+  const pwd = document.getElementById("password");
+  const confirmPwd = document.getElementById("confirm_password");
+  const pwdError = document.getElementById("pwdError");
+
+  form.addEventListener("submit", (e) => {
+    if (pwd.value !== confirmPwd.value) {
+      e.preventDefault();
+      pwdError.style.display = "block";
+    } else {
+      pwdError.style.display = "none";
+    }
+  });
+</script>
+{% endblock %}

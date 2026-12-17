@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Sign In | CaptureMoments Photography{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    max-width: 440px;
+    margin: 3.5rem auto 0;
+  }
+
+  .auth-card h1 {
+    font-size: 2.15rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .demo-hint {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Welcome Back</h1>
+      <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+        Sign in to book sessions, manage reservations, or access the administrative staff portal.
+      </p>
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; margin-top: 0.4rem;">
+          Sign In
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--muted);">
+        New to CaptureMoments?
+        <a href="{{ url_for('register') }}" style="color: var(--accent-dark); font-weight: 600;">Create an account</a>
+      </p>
+
+      <div class="demo-hint">
+        <strong>Admin Staff Default Login:</strong><br />
+        Email: <code>admin@capturemoments.com</code> &middot; Password: <code>Admin@1234</code><br />
+        <span style="font-size: 0.78rem;">(Configurable via <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> environment variables.)</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

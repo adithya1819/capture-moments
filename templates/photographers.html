@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}Photographers | CaptureMoments Photography{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-header {
+    padding: 2.5rem 0 1.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+    align-items: end;
+  }
+
+  .pg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .pg-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .pg-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .pg-cover {
+    height: 115px;
+    border-radius: 10px;
+    padding: 1rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .pg-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    display: grid;
+    place-items: center;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .slot-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.75rem 0 1.2rem;
+  }
+
+  .slot-pill {
+    font-size: 0.75rem;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  /* Quick Availability Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 23, 21, 0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    max-width: 480px;
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .avail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .avail-slot {
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .avail-slot.open-slot {
+    background: var(--success-bg);
+    border-color: #bfe4d1;
+    color: var(--success-ink);
+    font-weight: 600;
+  }
+
+  .avail-slot.taken-slot {
+    background: #f5f3f0;
+    color: #938c84;
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 760px) {
+    .filter-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Our Photographers</h1>
+    <p style="color: var(--muted);">Browse specialists, check real-time slot availability, and book your photography session online.</p>
+  </div>
+
+  {% if aws_warning %}
+  <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+    <span><strong>AWS Notice:</strong> {{ aws_warning }}</span>
+  </div>
+  {% endif %}
+
+  <form method="GET" action="{{ url_for('photographers_list') }}" class="card filter-bar">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="searchInput">Search by name, city, or style</label>
+      <input id="searchInput" type="text" name="q" value="{{ search_query }}" placeholder="e.g., Elena, Wedding, New York..." class="form-control" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="specialtySelect">Specialty</label>
+      <select id="specialtySelect" name="specialty" class="form-control">
+        <option value="">All Specialties</option>
+        {% for s in session_types %}
+          <option value="{{ s }}" {% if specialty_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if search_query or specialty_filter %}
+      <a href="{{ url_for('photographers_list') }}" class="btn btn-outline">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="pg-grid">
+    {% for p in photographers %}
+    <article class="card pg-card">
+      <div>
+        <div class="pg-cover" style="background: linear-gradient(135deg, #1d1b18, {{ p.accent_color or '#b47b44' }});">
+          <div class="pg-avatar">{{ p.initials or 'CM' }}</div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.76rem; opacity: 0.85;">{{ p.experience_years }} yrs exp.</div>
+            <div style="font-weight: 700;">&#9733; {{ p.rating or '4.9' }}</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.5rem;">{{ p.name }}</h3>
+        <div style="font-size: 0.85rem; color: var(--accent-dark); font-weight: 600; margin-bottom: 0.55rem;">
+          {{ p.specialty }} &middot; {{ p.location }}
+        </div>
+        <p style="font-size: 0.9rem; color: var(--muted);">{{ p.bio }}</p>
+
+        <div class="slot-pills">
+          {% for slot in p.available_slots or [] %}
+            <span class="slot-pill">{{ slot }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <div>
+          <strong style="font-size: 1.15rem;">${{ p.hourly_rate }}</strong>
+          <span style="font-size: 0.8rem; color: var(--muted);">/hr</span>
+        </div>
+        <div style="display: flex; gap: 0.45rem;">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            onclick="openAvailabilityModal('{{ p.photographer_id }}', '{{ p.name|e }}')"
+          >
+            Check Dates
+          </button>
+          <a href="{{ url_for('book_session', photographer_id=p.photographer_id) }}" class="btn btn-primary btn-sm">
+            Book
+          </a>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem;">
+      <h3 style="font-size: 1.6rem; margin-bottom: 0.5rem;">No Matching Photographers</h3>
+      <p style="color: var(--muted); margin-bottom: 1rem;">Try clearing your search or selecting another specialty.</p>
+      <a href="{{ url_for('photographers_list') }}" class="btn btn-outline">Show All Photographers</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Live Availability Modal -->
+<div class="modal-backdrop" id="availModal">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <div>
+        <h3 id="modalPgName" style="font-size: 1.55rem;">Photographer Availability</h3>
+        <p style="font-size: 0.85rem; color: var(--muted);">Live schedule check powered by DynamoDB</p>
+      </div>
+      <button type="button" class="alert-close" onclick="closeAvailabilityModal()" style="font-size: 1.5rem;">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="modalDateInput">Select Session Date</label>
+      <input type="date" id="modalDateInput" class="form-control" min="{{ today_iso }}" value="{{ today_iso }}" />
+    </div>
+
+    <div id="modalSlotResults" style="min-height: 90px;">
+      <p style="color: var(--muted); font-size: 0.9rem;">Loading live slots...</p>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAvailabilityModal()">Close</button>
+      <a id="modalBookLink" href="#" class="btn btn-primary btn-sm">Proceed to Book</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let activePhotographerId = "";
+
+  function openAvailabilityModal(pgId, pgName) {
+    activePhotographerId = pgId;
+    document.getElementById("modalPgName").textContent = pgName + " — Availability";
+    document.getElementById("availModal").classList.add("open");
+    fetchModalAvailability();
+  }
+
+  function closeAvailabilityModal() {
+    document.getElementById("availModal").classList.remove("open");
+  }
+
+  async function fetchModalAvailability() {
+    const dateVal = document.getElementById("modalDateInput").value;
+    const container = document.getElementById("modalSlotResults");
+    const bookLink = document.getElementById("modalBookLink");
+    bookLink.href = `/book/${encodeURIComponent(activePhotographerId)}?date=${encodeURIComponent(dateVal)}`;
+
+    container.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Checking schedule for ${dateVal}...</p>`;
+
+    try {
+      const res = await fetch(`/api/availability?photographer_id=${encodeURIComponent(activePhotographerId)}&date=${encodeURIComponent(dateVal)}`);
+      const data = await res.json();
+
+      if (data.date_blocked) {
+        container.innerHTML = `<div class="alert alert-warning">${data.block_reason}</div>`;
+        return;
+      }
+
+      if (!data.slots || data.slots.length === 0) {
+        container.innerHTML = `<div class="alert alert-info">No time slots configured for this photographer.</div>`;
+        return;
+      }
+
+      const itemsHtml = data.slots.map(s => `
+        <div class="avail-slot ${s.available ? 'open-slot' : 'taken-slot'}">
+          <span>${s.slot}</span>
+          <span>${s.available ? 'Open' : 'Booked'}</span>
+        </div>
+      `).join("");
+
+      container.innerHTML = `<div class="avail-grid">${itemsHtml}</div>`;
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">Could not fetch availability.</div>`;
+    }
+  }
+
+  document.getElementById("modalDateInput").addEventListener("change", fetchModalAvailability);
+  document.getElementById("availModal").addEventListener("click", (e) => {
+    if (e.target.id === "availModal") closeAvailabilityModal();
+  });
+</script>
+{% endblock %}

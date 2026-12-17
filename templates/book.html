@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Book a Session | CaptureMoments Photography{% endblock %}
+
+{% block extra_head %}
+<style>
+  .book-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 1.75rem;
+    padding-top: 2.25rem;
+    align-items: start;
+  }
+
+  .slot-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.45rem;
+  }
+
+  .slot-option input[type="radio"] {
+    display: none;
+  }
+
+  .slot-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 0.6rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .slot-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .slot-option input[type="radio"]:checked + .slot-btn {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .slot-option input[type="radio"]:disabled + .slot-btn {
+    background: #f3f1ed;
+    color: #a19b93;
+    border-color: #e6dfd5;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .slot-status {
+    font-size: 0.7rem;
+    font-weight: 500;
+    margin-top: 0.15rem;
+    opacity: 0.8;
+  }
+
+  .summary-card {
+    position: sticky;
+    top: 92px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 880px) {
+    .book-layout {
+      grid-template-columns: 1fr;
+    }
+    .summary-card {
+      position: static;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="padding-top: 2rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.35rem;">Reserve Your Photography Session</h1>
+    <p style="color: var(--muted);">Select a photographer, pick an open time slot, and receive instant confirmation alerts.</p>
+  </div>
+
+  <div class="book-layout">
+    <form method="POST" action="{{ url_for('book_session') }}" class="card" id="bookingForm">
+      <div class="form-group">
+        <label class="form-label" for="photographerSelect">Photographer</label>
+        <select name="photographer_id" id="photographerSelect" class="form-control" required>
+          {% for p in photographers %}
+            <option
+              value="{{ p.photographer_id }}"
+              data-rate="{{ p.hourly_rate }}"
+              data-name="{{ p.name }}"
+              data-specialty="{{ p.specialty }}"
+              data-location="{{ p.location }}"
+              {% if p.photographer_id == selected_id %}selected{% endif %}
+            >
+              {{ p.name }} — {{ p.specialty }} (${{ p.hourly_rate }}/hr)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="sessionDate">Session Date</label>
+          <input
+            type="date"
+            id="sessionDate"
+            name="session_date"
+            class="form-control"
+            min="{{ today_iso }}"
+            value="{{ selected_date }}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="durationSelect">Session Duration</label>
+          <select id="durationSelect" name="duration_hours" class="form-control">
+            <option value="1">1 Hour</option>
+            <option value="2" selected>2 Hours (Recommended)</option>
+            <option value="3">3 Hours</option>
+            <option value="4">4 Hours (Half Day)</option>
+            <option value="6">6 Hours</option>
+            <option value="8">8 Hours (Full Day)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Available Time Slots (Live Schedule)</label>
+        <div id="slotPickerContainer">
+          {% if availability.date_blocked %}
+            <div class="alert alert-warning">{{ availability.block_reason }}</div>
+          {% else %}
+            <div class="slot-picker">
+              {% for s in availability.slots %}
+                <label class="slot-option">
+                  <input
+                    type="radio"
+                    name="time_slot"
+                    value="{{ s.slot }}"
+                    {% if not s.available %}disabled{% endif %}
+                    required
+                  />
+                  <span class="slot-btn">
+                    <span>{{ s.slot }}</span>
+                    <span class="slot-status">{{ s.reason }}</span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="sessionType">Session Type</label>
+          <select id="sessionType" name="session_type" class="form-control">
+            {% for st in session_types %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="locationInput">Shoot Location / Venue</label>
+          <input
+            type="text"
+            id="locationInput"
+            name="location"
+            class="form-control"
+            placeholder="e.g., Central Park or CaptureMoments Studio"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="notesInput">Creative Notes or Special Requests</label>
+        <textarea
+          id="notesInput"
+          name="notes"
+          rows="3"
+          class="form-control"
+          placeholder="Tell your photographer about outfit themes, props, group size, or shot list..."
+        ></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+        Confirm Reservation Request
+      </button>
+    </form>
+
+    <aside class="card summary-card">
+      <h3 style="font-size: 1.6rem; margin-bottom: 0.25rem;">Booking Summary</h3>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 1rem;">
+        Conflict-free reservation backed by Amazon DynamoDB &amp; Amazon SNS alerts.
+      </p>
+
+      <div class="summary-row">
+        <span style="color: var(--muted);">Photographer</span>
+        <strong id="sumPgName">—</strong>
+      </div>
+      <div class="summary-row">
+        <span style="color: var(--muted);">Specialty</span>
+        <span id="sumSpecialty">—</span>
+      </div>
+      <div class="summary-row">
+        <span style="color: var(--muted);">Hourly Rate</span>
+        <span id="sumRate">$0/hr</span>
+      </div>
+      <div class="summary-row">
+        <span style="color: var(--muted);">Date</span>
+        <span id="sumDate">{{ selected_date }}</span>
+      </div>
+      <div class="summary-row">
+        <span style="color: var(--muted);">Selected Slot</span>
+        <span id="sumSlot">Select a slot</span>
+      </div>
+      <div class="summary-row">
+        <span style="color: var(--muted);">Duration</span>
+        <span id="sumDuration">2 Hours</span>
+      </div>
+
+      <div class="summary-total">
+        <span>Estimated Total</span>
+        <span id="sumTotal" style="color: var(--accent-dark); font-size: 1.5rem;">$0</span>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const pgSelect = document.getElementById("photographerSelect");
+  const dateInput = document.getElementById("sessionDate");
+  const durationSelect = document.getElementById("durationSelect");
+  const slotContainer = document.getElementById("slotPickerContainer");
+  const sessionTypeSelect = document.getElementById("sessionType");
+  const locationInput = document.getElementById("locationInput");
+
+  function updateSummary() {
+    const opt = pgSelect.options[pgSelect.selectedIndex];
+    if (!opt) return;
+    const rate = parseInt(opt.dataset.rate || "0", 10);
+    const hours = parseInt(durationSelect.value || "2", 10);
+
+    document.getElementById("sumPgName").textContent = opt.dataset.name || "—";
+    document.getElementById("sumSpecialty").textContent = opt.dataset.specialty || "—";
+    document.getElementById("sumRate").textContent = `$${rate}/hr`;
+    document.getElementById("sumDate").textContent = dateInput.value || "—";
+    document.getElementById("sumDuration").textContent = `${hours} Hour${hours > 1 ? "s" : ""}`;
+    document.getElementById("sumTotal").textContent = `$${rate * hours}`;
+
+    const checkedSlot = document.querySelector('input[name="time_slot"]:checked');
+    document.getElementById("sumSlot").textContent = checkedSlot ? checkedSlot.value : "Select a slot";
+  }
+
+  function syncDefaultsFromPhotographer() {
+    const opt = pgSelect.options[pgSelect.selectedIndex];
+    if (!opt) return;
+    if (opt.dataset.specialty) {
+      sessionTypeSelect.value = opt.dataset.specialty;
+    }
+    if (!locationInput.value && opt.dataset.location) {
+      locationInput.placeholder = `${opt.dataset.location} (Studio or On-Location)`;
+    }
+  }
+
+  async function refreshAvailability() {
+    const pgId = pgSelect.value;
+    const dateVal = dateInput.value;
+    updateSummary();
+
+    if (!pgId || !dateVal) return;
+
+    slotContainer.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Checking live slot availability...</p>`;
+    try {
+      const res = await fetch(`/api/availability?photographer_id=${encodeURIComponent(pgId)}&date=${encodeURIComponent(dateVal)}`);
+      const data = await res.json();
+
+      if (data.date_blocked) {
+        slotContainer.innerHTML = `<div class="alert alert-warning">${data.block_reason}</div>`;
+        updateSummary();
+        return;
+      }
+
+      if (!data.slots || data.slots.length === 0) {
+        slotContainer.innerHTML = `<div class="alert alert-info">No time slots available for this photographer.</div>`;
+        updateSummary();
+        return;
+      }
+
+      const html = data.slots.map((s) => `
+        <label class="slot-option">
+          <input type="radio" name="time_slot" value="${s.slot}" ${s.available ? "" : "disabled"} required />
+          <span class="slot-btn">
+            <span>${s.slot}</span>
+            <span class="slot-status">${s.reason}</span>
+          </span>
+        </label>
+      `).join("");
+
+      slotContainer.innerHTML = `<div class="slot-picker">${html}</div>`;
+      slotContainer.querySelectorAll('input[name="time_slot"]').forEach(el => {
+        el.addEventListener("change", updateSummary);
+      });
+      updateSummary();
+    } catch (err) {
+      slotContainer.innerHTML = `<div class="alert alert-danger">Error checking availability. Please try again.</div>`;
+    }
+  }
+
+  pgSelect.addEventListener("change", () => {
+    syncDefaultsFromPhotographer();
+    refreshAvailability();
+  });
+  dateInput.addEventListener("change", refreshAvailability);
+  durationSelect.addEventListener("change", updateSummary);
+
+  document.querySelectorAll('input[name="time_slot"]').forEach(el => {
+    el.addEventListener("change", updateSummary);
+  });
+
+  syncDefaultsFromPhotographer();
+  updateSummary();
+</script>
+{% endblock %}

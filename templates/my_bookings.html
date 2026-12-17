@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | CaptureMoments Photography{% endblock %}
+
+{% block extra_head %}
+<style>
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 2.25rem 0 1.5rem;
+  }
+
+  .booking-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .booking-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .booking-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .booking-meta strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 720px) {
+    .booking-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="header-row">
+    <div>
+      <h1 style="font-size: 2.4rem;">My Photography Bookings</h1>
+      <p style="color: var(--muted);">Track your upcoming sessions, review pricing, or cancel if plans change.</p>
+    </div>
+    <a href="{{ url_for('book_session') }}" class="btn btn-primary">+ Book New Session</a>
+  </div>
+
+  <div class="booking-list">
+    {% for b in bookings %}
+    <article class="card booking-card">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <span class="badge badge-{{ b.status }}">{{ b.status }}</span>
+          <span style="font-size: 0.82rem; color: var(--muted); font-family: monospace;">{{ b.booking_id }}</span>
+        </div>
+
+        <h3 style="font-size: 1.45rem; margin-top: 0.45rem;">
+          {{ b.session_type }} with {{ b.photographer_name }}
+        </h3>
+
+        <div class="booking-meta">
+          <span><strong>Date:</strong> {{ b.session_date }}</span>
+          <span><strong>Time:</strong> {{ b.time_slot }} ({{ b.duration_hours }} hr)</span>
+          <span><strong>Location:</strong> {{ b.location }}</span>
+          <span><strong>Total:</strong> ${{ b.total_price }}</span>
+        </div>
+
+        {% if b.notes %}
+        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem;">
+          <strong>Notes:</strong> {{ b.notes }}
+        </p>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+        {% if b.status in ['Pending', 'Confirmed'] %}
+        <form
+          method="POST"
+          action="{{ url_for('cancel_my_booking', booking_id=b.booking_id) }}"
+          onsubmit="return confirm('Cancel booking {{ b.booking_id }}? This will release the slot.');"
+        >
+          <button type="submit" class="btn btn-danger-outline btn-sm">Cancel Booking</button>
+        </form>
+        {% else %}
+        <span style="font-size: 0.8rem; color: var(--muted);">No actions available</span>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3.25rem 1.5rem;">
+      <h3 style="font-size: 1.7rem; margin-bottom: 0.45rem;">No Reservations Yet</h3>
+      <p style="color: var(--muted); margin-bottom: 1.25rem;">
+        Browse our photographers and pick a date to schedule your first session.
+      </p>
+      <a href="{{ url_for('photographers_list') }}" class="btn btn-primary">Browse Photographers</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CaptureMoments Photography{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-soft: #f3efe8;
+      --ink: #181715;
+      --muted: #665f56;
+      --border: #e6dfd5;
+      --accent: #b47b44;
+      --accent-dark: #946131;
+      --accent-soft: #f7efe6;
+      --success-bg: #e7f5ee;
+      --success-ink: #1a6948;
+      --warning-bg: #fef4e4;
+      --warning-ink: #995812;
+      --danger-bg: #fdecec;
+      --danger-ink: #a12b2b;
+      --info-bg: #ebf2fa;
+      --info-ink: #27537d;
+      --radius: 14px;
+      --shadow-sm: 0 2px 10px rgba(24, 23, 21, 0.05);
+      --shadow-md: 0 12px 30px rgba(24, 23, 21, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .brand-serif {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .nav-user-pill {
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .hamburger {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      cursor: pointer;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.9rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2f2c27;
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      border-color: #ebc5c5;
+      color: var(--danger-ink);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 123, 68, 0.16);
+    }
+
+    /* Alerts & Badges */
+    .flash-stack {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .alert {
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-success { background: var(--success-bg); color: var(--success-ink); border-color: #bfe4d1; }
+    .alert-warning { background: var(--warning-bg); color: var(--warning-ink); border-color: #f4d8ad; }
+    .alert-danger  { background: var(--danger-bg);  color: var(--danger-ink);  border-color: #f3c4c4; }
+    .alert-info    { background: var(--info-bg);    color: var(--info-ink);    border-color: #c2daf2; }
+
+    .alert-close {
+      background: transparent;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.75;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.24rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-Confirmed { background: var(--success-bg); color: var(--success-ink); }
+    .badge-Pending   { background: var(--warning-bg); color: var(--warning-ink); }
+    .badge-Completed { background: var(--info-bg);    color: var(--info-ink); }
+    .badge-Cancelled { background: var(--danger-bg);  color: var(--danger-ink); }
+
+    .mode-banner {
+      background: #23201c;
+      color: #f5efe6;
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 0.35rem 1rem;
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 4rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--ink);
+      color: #d6cfc6;
+      padding: 2.5rem 0;
+      margin-top: auto;
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: #fff;
+    }
+
+    @media (max-width: 860px) {
+      .hamburger {
+        display: inline-flex;
+      }
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 1.25rem 1.35rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        box-shadow: var(--shadow-md);
+      }
+      .nav-menu.open {
+        display: flex;
+      }
+      .nav-links, .nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-link {
+        border-radius: 10px;
+      }
+    }
+
+    @media (min-width: 861px) {
+      .nav-menu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex: 1;
+        margin-left: 1.5rem;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% if local_mode %}
+  <div class="mode-banner">
+    Running in <strong>Local Demo Mode</strong> (USE_LOCAL_STORAGE=true). Set <code>USE_LOCAL_STORAGE=false</code> on EC2 to persist in Amazon DynamoDB &amp; send Amazon SNS emails.
+  </div>
+  {% endif %}
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <div class="brand-mark">CM</div>
+        <div class="brand-text">
+          <span class="brand-title">CaptureMoments</span>
+          <span class="brand-sub">Photography Studio</span>
+        </div>
+      </a>
+
+      <button class="hamburger" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <div class="nav-menu" id="navMenu">
+        <nav class="nav-links">
+          <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+          <a href="{{ url_for('photographers_list') }}" class="nav-link {% if request.endpoint == 'photographers_list' %}active{% endif %}">Photographers</a>
+          <a href="{{ url_for('book_session') }}" class="nav-link {% if request.endpoint == 'book_session' %}active{% endif %}">Book Session</a>
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link {% if request.endpoint == 'my_bookings' %}active{% endif %}">My Bookings</a>
+          {% endif %}
+          {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin Portal</a>
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          {% if current_user.is_authenticated %}
+            <span class="nav-user-pill">{{ current_user.name }} {% if current_user.is_admin %}(Admin){% endif %}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+                <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="brand-serif" style="font-size: 1.25rem; color: #fff;">CaptureMoments Photography</strong>
+        <p style="margin-top: 0.25rem; color: #a79f95;">
+          Centralized Cloud Booking Platform &middot; Powered by Flask, Amazon DynamoDB, Amazon SNS &amp; EC2
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('photographers_list') }}">Browse Photographers</a>
+        <a href="{{ url_for('book_session') }}">Schedule Session</a>
+        <a href="{{ url_for('login') }}">Client &amp; Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const navToggle = document.getElementById("navToggle");
+    const navMenu = document.getElementById("navMenu");
+    if (navToggle && navMenu) {
+      navToggle.addEventListener("click", () => {
+        navMenu.classList.toggle("open");
+      });
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
